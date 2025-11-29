@@ -24,71 +24,23 @@
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 16px;
+            border-radius: 12px;
             box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
         }
         
-        .aqi-particles { position: relative; overflow: hidden; }
+        .glass-dark {
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+        
         .aqi-dot {
             position: absolute;
             border-radius: 50%;
             opacity: 0.6;
         }
-        
-        /* Compass */
-        .compass {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            position: relative;
-        }
-        .compass-needle {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 4px;
-            height: 50px;
-            transform-origin: bottom center;
-            transform: translate(-50%, -100%);
-            transition: transform 0.5s ease-out;
-        }
-        .compass-needle::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            border-left: 8px solid transparent;
-            border-right: 8px solid transparent;
-            border-bottom: 20px solid #ff4444;
-        }
-        .compass-needle::after {
-            content: '';
-            position: absolute;
-            bottom: -20px;
-            left: 50%;
-            transform: translateX(-50%);
-            border-left: 6px solid transparent;
-            border-right: 6px solid transparent;
-            border-top: 15px solid #ffffff;
-        }
-        .compass-directions {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .compass-label {
-            position: absolute;
-            font-weight: bold;
-            font-size: 14px;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-        }
-        .compass-label.n { top: 8px; }
-        .compass-label.s { bottom: 8px; }
-        .compass-label.e { right: 8px; }
-        .compass-label.w { left: 8px; }
         
         /* Mini Compass */
         .compass-mini {
@@ -106,17 +58,17 @@
             left: 50%;
             top: 50%;
         }
-        .compass-label-mini.n { transform: translate(-50%, -50%) translateY(-24px); }
-        .compass-label-mini.s { transform: translate(-50%, -50%) translateY(24px); }
-        .compass-label-mini.e { transform: translate(-50%, -50%) translateX(24px); }
-        .compass-label-mini.w { transform: translate(-50%, -50%) translateX(-24px); }
+        .compass-label-mini.n { transform: translate(-50%, -50%) translateY(-22px); }
+        .compass-label-mini.s { transform: translate(-50%, -50%) translateY(22px); }
+        .compass-label-mini.e { transform: translate(-50%, -50%) translateX(22px); }
+        .compass-label-mini.w { transform: translate(-50%, -50%) translateX(-22px); }
         
         .compass-needle-mini {
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 2px;
-            height: 22px;
+            width: 3px;
+            height: 20px;
             transform-origin: bottom center;
             transform: translate(-50%, -100%);
             transition: transform 0.5s ease-out;
@@ -127,9 +79,9 @@
             top: 0;
             left: 50%;
             transform: translateX(-50%);
-            border-left: 4px solid transparent;
-            border-right: 4px solid transparent;
-            border-bottom: 10px solid #ff4444;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-bottom: 12px solid #ff4444;
         }
         .compass-needle-mini::after {
             content: '';
@@ -137,9 +89,33 @@
             bottom: -8px;
             left: 50%;
             transform: translateX(-50%);
-            border-left: 3px solid transparent;
-            border-right: 3px solid transparent;
-            border-top: 6px solid #ffffff;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 8px solid #ffffff;
+        }
+
+        /* Mobile compass - smaller */
+        @media (max-width: 767px) {
+            .compass-label-mini { font-size: 6px; }
+            .compass-label-mini.n { transform: translate(-50%, -50%) translateY(-14px); }
+            .compass-label-mini.s { transform: translate(-50%, -50%) translateY(14px); }
+            .compass-label-mini.e { transform: translate(-50%, -50%) translateX(14px); }
+            .compass-label-mini.w { transform: translate(-50%, -50%) translateX(-14px); }
+            .compass-needle-mini {
+                width: 2px;
+                height: 12px;
+            }
+            .compass-needle-mini::before {
+                border-left: 3px solid transparent;
+                border-right: 3px solid transparent;
+                border-bottom: 8px solid #ff4444;
+            }
+            .compass-needle-mini::after {
+                bottom: -5px;
+                border-left: 2px solid transparent;
+                border-right: 2px solid transparent;
+                border-top: 5px solid #ffffff;
+            }
         }
         
         @keyframes float {
@@ -151,78 +127,194 @@
             0%, 100% { opacity: 0.3; }
             50% { opacity: 1; }
         }
+
+        /* Scrollbar hide for mobile panels */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body>
     <div id="canvas-container"></div>
 
-    <div id="ui-layer" class="flex flex-col p-6 text-white h-full relative">
-        <!-- Top: Location Search -->
-        <div class="w-full flex justify-center mb-8 interactive">
-            <div class="glass flex items-center p-2 w-full max-w-md">
-                <button id="geo-btn" class="p-2 hover:bg-white/20 rounded-full transition mr-2" title="Use my location">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+    <div id="ui-layer" class="flex flex-col p-3 md:p-6 text-white h-full">
+        
+        <!-- Top: Search Bar -->
+        <div class="w-full flex justify-center mb-3 md:mb-6 interactive flex-shrink-0">
+            <div class="glass flex items-center p-1.5 md:p-2 w-full max-w-md">
+                <button id="geo-btn" class="p-1.5 md:p-2 hover:bg-white/20 rounded-full transition" title="Use my location">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 md:w-6 md:h-6">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
                     </svg>
                 </button>
-                <input type="text" id="location-input" placeholder="Enter city name..." class="bg-transparent border-none outline-none text-white placeholder-white/70 px-4 py-2 w-full text-lg font-semibold">
-                <button id="search-btn" class="p-2 hover:bg-white/20 rounded-full transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                <input type="text" id="location-input" placeholder="Search city..." class="bg-transparent border-none outline-none text-white placeholder-white/70 px-3 md:px-4 py-1.5 md:py-2 w-full text-base md:text-lg font-semibold">
+                <button id="search-btn" class="p-1.5 md:p-2 hover:bg-white/20 rounded-full transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 md:w-6 md:h-6">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                     </svg>
                 </button>
             </div>
         </div>
 
-        <!-- Main Content Grid -->
-        <div class="flex-1 grid grid-cols-12 gap-4">
-            
-            <!-- Left: Detailed Data -->
-            <div class="col-span-3 flex flex-col justify-center gap-4">
-                <!-- Wind Panel with Compass -->
-                <div class="glass p-4">
-                    <h3 class="text-sm uppercase tracking-wider opacity-70 mb-2">Wind</h3>
-                    <div class="flex items-center gap-4">
-                        <!-- Mini Compass -->
-                        <div class="compass-mini relative w-16 h-16 rounded-full bg-black/20 border border-white/30 flex-shrink-0">
-                            <div class="compass-directions-mini">
-                                <span class="compass-label-mini n">N</span>
-                                <span class="compass-label-mini s">S</span>
-                                <span class="compass-label-mini e">E</span>
-                                <span class="compass-label-mini w">W</span>
-                            </div>
-                            <div class="compass-needle-mini" id="compass-needle"></div>
-                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-white rounded-full shadow"></div>
+        <!-- MOBILE LAYOUT (< md) -->
+        <div class="flex-1 flex flex-col md:hidden min-h-0">
+            <!-- Top Panels Row - Horizontal scroll on mobile -->
+            <div class="flex gap-2 mb-2 overflow-x-auto hide-scrollbar flex-shrink-0 interactive pb-1">
+                <!-- Wind Panel with Mini Compass -->
+                <div class="glass p-2 flex items-center gap-2 flex-shrink-0 min-w-[130px]">
+                    <div class="compass-mini w-9 h-9 rounded-full bg-black/20 border border-white/30 flex-shrink-0">
+                        <div class="compass-directions-mini">
+                            <span class="compass-label-mini n">N</span>
+                            <span class="compass-label-mini s">S</span>
+                            <span class="compass-label-mini e">E</span>
+                            <span class="compass-label-mini w">W</span>
                         </div>
-                        <div>
-                            <p class="text-2xl font-bold" id="wind-speed">-- km/h</p>
-                            <p class="text-sm opacity-70" id="wind-dir">--° --</p>
+                        <div class="compass-needle-mini" id="compass-needle-mobile"></div>
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-1 bg-white rounded-full shadow"></div>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase opacity-70">Wind</p>
+                        <p class="text-sm font-bold leading-tight" id="wind-speed-mobile">--</p>
+                        <p class="text-[10px] opacity-70" id="wind-dir-mobile">--</p>
+                    </div>
+                </div>
+                
+                <!-- Sun Cycle Panel -->
+                <div class="glass p-2 flex-shrink-0 min-w-[120px]">
+                    <p class="text-[10px] uppercase opacity-70 mb-1">Sun Cycle</p>
+                    <div class="flex gap-2">
+                        <div class="flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                            <span class="text-xs font-bold" id="sunrise-time-mobile">--:--</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                            </svg>
+                            <span class="text-xs font-bold" id="sunset-time-mobile">--:--</span>
                         </div>
                     </div>
                 </div>
                 
-                <!-- Sunrise/Sunset Panel -->
+                <!-- Pressure Panel -->
+                <div class="glass p-2 flex-shrink-0 min-w-[80px]">
+                    <p class="text-[10px] uppercase opacity-70">Pressure</p>
+                    <p class="text-sm font-bold" id="pressure-mobile">--</p>
+                </div>
+                
+                <!-- UV Panel -->
+                <div class="glass p-2 flex-shrink-0 min-w-[60px]">
+                    <p class="text-[10px] uppercase opacity-70">UV</p>
+                    <p class="text-sm font-bold" id="uv-index-mobile">--</p>
+                </div>
+                
+                <!-- Moon Phase Panel -->
+                <div class="glass p-2 flex items-center gap-2 flex-shrink-0 min-w-[100px]">
+                    <div class="w-7 h-7 relative flex-shrink-0">
+                        <div class="w-full h-full rounded-full bg-gray-200" id="moon-base-mobile"></div>
+                        <div class="absolute inset-0 rounded-full" id="moon-shadow-mobile"></div>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase opacity-70">Moon</p>
+                        <p class="text-[10px] font-semibold leading-tight" id="moon-phase-text-mobile">--</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center: Main Weather Display -->
+            <div class="flex-1 flex flex-col items-center justify-center min-h-0">
+                <div class="text-center drop-shadow-lg">
+                    <h1 class="text-6xl font-black leading-none" id="temp-display-mobile">--°</h1>
+                    <p class="text-xl font-bold mt-1 uppercase tracking-wider" id="condition-display-mobile">Loading...</p>
+                    <p class="text-sm mt-1 opacity-90" id="location-display-mobile">Detecting Location...</p>
+                    <p class="text-xs mt-0.5 opacity-70" id="time-display-mobile">--:--</p>
+                </div>
+            </div>
+
+            <!-- Bottom Panels Row - Horizontal scroll on mobile -->
+            <div class="flex gap-2 mt-2 overflow-x-auto hide-scrollbar flex-shrink-0 interactive pt-1">
+                <!-- AQI Panel -->
+                <div class="glass-dark p-2 flex items-center gap-2 flex-shrink-0 min-w-[100px] relative overflow-hidden">
+                    <div class="absolute inset-0 opacity-30" id="microscope-view-mobile"></div>
+                    <div class="relative z-10">
+                        <p class="text-[10px] uppercase opacity-70">Air Quality</p>
+                        <p class="text-xl font-black" id="aqi-display-mobile">--</p>
+                        <p class="text-[8px] opacity-60">US AQI</p>
+                    </div>
+                </div>
+                
+                <!-- Humidity Panel -->
+                <div class="glass p-2 flex-shrink-0 min-w-[80px]">
+                    <p class="text-[10px] uppercase opacity-70">Humidity</p>
+                    <p class="text-xl font-bold" id="humidity-display-mobile">--%</p>
+                </div>
+                
+                <!-- Precipitation Panel -->
+                <div class="glass p-2 flex-shrink-0 min-w-[80px]">
+                    <p class="text-[10px] uppercase opacity-70">Precip</p>
+                    <p class="text-xl font-bold" id="precip-mobile">--</p>
+                </div>
+                
+                <!-- Feels Like Panel -->
+                <div class="glass p-2 flex-shrink-0 min-w-[80px]">
+                    <p class="text-[10px] uppercase opacity-70">Feels Like</p>
+                    <p class="text-xl font-bold" id="feels-like-mobile">--°</p>
+                </div>
+                
+                <!-- Visibility Panel -->
+                <div class="glass p-2 flex-shrink-0 min-w-[80px]">
+                    <p class="text-[10px] uppercase opacity-70">Visibility</p>
+                    <p class="text-xl font-bold" id="visibility-mobile">--</p>
+                </div>
+            </div>
+            
+            <!-- Bottom Credit -->
+            <div class="text-center text-[10px] opacity-40 pt-1 flex-shrink-0">
+                Powered by Open-Meteo & Three.js
+            </div>
+        </div>
+
+        <!-- DESKTOP LAYOUT (>= md) -->
+        <div class="hidden md:grid flex-1 grid-cols-12 gap-4">
+            
+            <!-- Left: Detailed Data -->
+            <div class="col-span-3 flex flex-col justify-center gap-4 interactive">
+                <!-- Wind Panel with Mini Compass -->
+                <div class="glass p-4 flex items-center gap-4">
+                    <div class="compass-mini w-16 h-16 rounded-full bg-black/20 border-2 border-white/30 flex-shrink-0">
+                        <div class="compass-directions-mini">
+                            <span class="compass-label-mini n">N</span>
+                            <span class="compass-label-mini s">S</span>
+                            <span class="compass-label-mini e">E</span>
+                            <span class="compass-label-mini w">W</span>
+                        </div>
+                        <div class="compass-needle-mini" id="compass-needle"></div>
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-white rounded-full shadow"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-sm uppercase tracking-wider opacity-70">Wind</h3>
+                        <p class="text-2xl font-bold" id="wind-speed">-- km/h</p>
+                        <p class="text-sm" id="wind-dir">--</p>
+                    </div>
+                </div>
+                
+                <!-- Sun Cycle Panel -->
                 <div class="glass p-4">
                     <h3 class="text-sm uppercase tracking-wider opacity-70 mb-2">Sun Cycle</h3>
-                    <div class="flex justify-between items-center">
+                    <div class="flex justify-between">
                         <div class="flex items-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                             </svg>
-                            <div>
-                                <p class="text-xs opacity-70">Sunrise</p>
-                                <p class="text-lg font-bold" id="sunrise-time">--:--</p>
-                            </div>
+                            <span class="text-lg font-bold" id="sunrise-time">--:--</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
                             </svg>
-                            <div>
-                                <p class="text-xs opacity-70">Sunset</p>
-                                <p class="text-lg font-bold" id="sunset-time">--:--</p>
-                            </div>
+                            <span class="text-lg font-bold" id="sunset-time">--:--</span>
                         </div>
                     </div>
                 </div>
@@ -247,14 +339,15 @@
                 </div>
             </div>
 
-            <!-- Right: Zoomed AQI/Humidity View -->
-            <div class="col-span-3 flex flex-col gap-4 items-center justify-start">
+            <!-- Right: AQI/Humidity & More -->
+            <div class="col-span-3 flex flex-col gap-4 items-center justify-center interactive">
+                <!-- Simulated Microscope View for AQI -->
                 <div class="glass w-56 h-56 rounded-full relative overflow-hidden flex flex-col items-center justify-center border-4 border-white/30 shadow-2xl">
                     <div class="absolute inset-0 bg-black/20 z-0" id="microscope-view"></div>
                     <div class="z-10 text-center">
                         <h3 class="text-xs uppercase tracking-wider font-bold drop-shadow-md">Air Quality</h3>
                         <p class="text-4xl font-black drop-shadow-md" id="aqi-display">--</p>
-                        <p class="text-[10px] mt-1 drop-shadow-md" id="aqi-text">US AQI</p>
+                        <p class="text-[10px] mt-1 drop-shadow-md">US AQI</p>
                     </div>
                     <div class="absolute bottom-8 z-10 text-center">
                         <p class="text-[10px] opacity-70">Humidity</p>
@@ -265,26 +358,37 @@
                     <div class="absolute left-1/2 top-2 bottom-2 w-0.5 bg-white/20 pointer-events-none"></div>
                 </div>
                 
-                <div class="glass p-4 w-full mt-auto">
+                <!-- Moon Phase Panel -->
+                <div class="glass p-4 w-full flex items-center gap-4">
+                    <div class="w-12 h-12 relative flex-shrink-0">
+                        <div class="w-full h-full rounded-full bg-gray-200" id="moon-base"></div>
+                        <div class="absolute inset-0 rounded-full" id="moon-shadow"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-sm uppercase tracking-wider opacity-70">Moon Phase</h3>
+                        <p class="text-lg font-bold" id="moon-phase-text">--</p>
+                    </div>
+                </div>
+                
+                <div class="glass p-4 w-full">
                     <h3 class="text-sm uppercase tracking-wider opacity-70">Precipitation</h3>
                     <p class="text-2xl font-bold" id="precip">-- mm</p>
                 </div>
-            </div>
-        </div>
-        
-        <!-- Bottom Right: Moon Phase -->
-        <div class="absolute bottom-6 right-6 interactive">
-            <div class="glass p-4 flex flex-col items-center">
-                <div class="w-16 h-16 relative" id="moon-phase-display">
-                    <div class="w-full h-full rounded-full bg-gray-300" id="moon-base"></div>
-                    <div class="absolute inset-0 rounded-full" id="moon-shadow"></div>
+                
+                <div class="glass p-4 w-full">
+                    <h3 class="text-sm uppercase tracking-wider opacity-70">Feels Like</h3>
+                    <p class="text-2xl font-bold" id="feels-like">--°</p>
                 </div>
-                <p class="text-xs mt-2 opacity-70" id="moon-phase-text">--</p>
+                
+                <div class="glass p-4 w-full">
+                    <h3 class="text-sm uppercase tracking-wider opacity-70">Visibility</h3>
+                    <p class="text-2xl font-bold" id="visibility">--</p>
+                </div>
             </div>
         </div>
         
-        <!-- Bottom Disclaimer -->
-        <div class="text-center text-xs opacity-50 pb-2">
+        <!-- Bottom Credit (Desktop) -->
+        <div class="hidden md:block text-center text-xs opacity-40 pt-2">
             Powered by Open-Meteo & Three.js
         </div>
     </div>
@@ -301,6 +405,7 @@
         let stars;
         let trees = [];
         let clock = new THREE.Clock();
+        let isMobile = window.innerWidth < 768;
         
         let weatherState = {
             temp: 20,
@@ -321,15 +426,20 @@
             
             scene = new THREE.Scene();
             scene.background = new THREE.Color(0x87CEEB);
-            scene.fog = new THREE.FogExp2(0x87CEEB, 0.015);
+            scene.fog = new THREE.FogExp2(0x87CEEB, isMobile ? 0.015 : 0.012);
 
-            // Adjusted camera for 1:4 ground, 3:4 sky ratio
-            camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.set(0, 2, 18);
-            camera.lookAt(0, 6, 0);
+            camera = new THREE.PerspectiveCamera(isMobile ? 65 : 50, window.innerWidth / window.innerHeight, 0.1, 1000);
+            if (isMobile) {
+                camera.position.set(0, 5, 25);
+                camera.lookAt(0, 4, 0);
+            } else {
+                camera.position.set(0, 2, 22);
+                camera.lookAt(0, 5, 0);
+            }
 
             renderer = new THREE.WebGLRenderer({ antialias: true });
             renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             renderer.shadowMap.enabled = true;
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
             renderer.toneMappingExposure = 1;
@@ -337,10 +447,11 @@
 
             controls = new OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
-            controls.minDistance = 8;
-            controls.maxDistance = 30;
+            controls.minDistance = isMobile ? 15 : 10;
+            controls.maxDistance = isMobile ? 40 : 35;
             controls.maxPolarAngle = Math.PI / 2 - 0.05;
-            controls.target.set(0, 4, 0);
+            controls.target.set(0, isMobile ? 3 : 4, 0);
+            controls.enablePan = false;
 
             // Lighting
             hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.6);
@@ -349,14 +460,14 @@
             sunLight = new THREE.DirectionalLight(0xffffff, 1.2);
             sunLight.position.set(10, 20, 10);
             sunLight.castShadow = true;
-            sunLight.shadow.mapSize.width = 2048;
-            sunLight.shadow.mapSize.height = 2048;
+            sunLight.shadow.mapSize.width = isMobile ? 1024 : 2048;
+            sunLight.shadow.mapSize.height = isMobile ? 1024 : 2048;
             scene.add(sunLight);
 
             // Environment
             createGround();
             createCharacter();
-            createTrees(25);
+            createTrees(isMobile ? 15 : 25);
             createSkyObjects();
             createStars();
             createParticles();
@@ -364,13 +475,11 @@
             window.addEventListener('resize', onWindowResize);
             
             animate();
-
-            // Auto-detect location
             autoDetectLocation();
         }
 
         function createGround() {
-            const geometry = new THREE.CircleGeometry(80, 64);
+            const geometry = new THREE.CircleGeometry(100, 64);
             const material = new THREE.MeshStandardMaterial({ 
                 color: 0x567d46, 
                 roughness: 1,
@@ -472,7 +581,7 @@
                 tree.userData = { leaves: leaves };
 
                 const angle = Math.random() * Math.PI * 2;
-                const radius = 5 + Math.random() * 25;
+                const radius = 6 + Math.random() * 30;
                 tree.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
                 
                 const s = 0.8 + Math.random() * 0.6;
@@ -490,7 +599,6 @@
             sunMesh = new THREE.Mesh(sunGeo, sunMat);
             scene.add(sunMesh);
             
-            // Sun glow
             const glowGeo = new THREE.SphereGeometry(6, 32, 32);
             const glowMat = new THREE.MeshBasicMaterial({ 
                 color: 0xffaa00, 
@@ -500,7 +608,7 @@
             sunGlow = new THREE.Mesh(glowGeo, glowMat);
             sunMesh.add(sunGlow);
 
-            // Moon with craters
+            // Moon
             const moonGeo = new THREE.SphereGeometry(3, 32, 32);
             const moonMat = new THREE.MeshStandardMaterial({ 
                 color: 0xeeeeee, 
@@ -509,7 +617,6 @@
             });
             moonMesh = new THREE.Mesh(moonGeo, moonMat);
             
-            // Add crater details
             const craterGeo = new THREE.CircleGeometry(0.3, 16);
             const craterMat = new THREE.MeshStandardMaterial({ color: 0xcccccc });
             for(let i = 0; i < 8; i++) {
@@ -552,13 +659,13 @@
 
         function createStars() {
             const starGeo = new THREE.BufferGeometry();
-            const starCount = 500;
+            const starCount = isMobile ? 300 : 500;
             const starPos = new Float32Array(starCount * 3);
             const starSizes = new Float32Array(starCount);
             
             for(let i = 0; i < starCount; i++) {
                 const theta = Math.random() * Math.PI * 2;
-                const phi = Math.random() * Math.PI * 0.4; // Upper hemisphere
+                const phi = Math.random() * Math.PI * 0.4;
                 const r = 100;
                 
                 starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -584,7 +691,7 @@
         function createParticles() {
             // Rain
             const rainGeo = new THREE.BufferGeometry();
-            const rainCount = 1500;
+            const rainCount = isMobile ? 800 : 1500;
             const rainPos = new Float32Array(rainCount * 3);
             for(let i=0; i<rainCount*3; i+=3) {
                 rainPos[i] = (Math.random() - 0.5) * 60;
@@ -599,7 +706,7 @@
 
             // Snow
             const snowGeo = new THREE.BufferGeometry();
-            const snowCount = 1500;
+            const snowCount = isMobile ? 800 : 1500;
             const snowPos = new Float32Array(snowCount * 3);
             for(let i=0; i<snowCount*3; i+=3) {
                 snowPos[i] = (Math.random() - 0.5) * 60;
@@ -615,8 +722,6 @@
 
         // --- SKY COLOR CALCULATION ---
         function getSkyColors(timeOfDay, isDay, condition) {
-            // timeOfDay: 0-1 (0 = midnight, 0.25 = 6am, 0.5 = noon, 0.75 = 6pm)
-            
             const colors = {
                 night: { top: 0x0a0a1a, bottom: 0x1a1a3a, fog: 0x0a0a1a },
                 dawn: { top: 0x2a1a3a, bottom: 0xff6633, fog: 0x553344 },
@@ -640,7 +745,6 @@
             else if (timeOfDay < 0.83) skyState = 'dusk';
             else skyState = 'night';
             
-            // Modify for weather conditions
             if (condition.includes('Rain') || condition.includes('Thunder')) {
                 return { 
                     top: isDay ? 0x445566 : 0x111122, 
@@ -704,31 +808,37 @@
         }
 
         function updateMoonPhaseUI(phaseData) {
-            const moonBase = document.getElementById('moon-base');
-            const moonShadow = document.getElementById('moon-shadow');
-            const moonText = document.getElementById('moon-phase-text');
+            const updateElement = (baseId, shadowId, textId) => {
+                const moonBase = document.getElementById(baseId);
+                const moonShadow = document.getElementById(shadowId);
+                const moonText = document.getElementById(textId);
+                
+                if (!moonBase || !moonShadow || !moonText) return;
+                
+                moonText.innerText = phaseData.name;
+                
+                const illumination = phaseData.illumination;
+                const phase = phaseData.phase;
+                
+                moonBase.style.background = '#e8e8e8';
+                
+                if (phase === 0) {
+                    moonShadow.style.background = 'rgba(0,0,0,0.8)';
+                } else if (phase === 4) {
+                    moonShadow.style.background = 'transparent';
+                } else if (phase < 4) {
+                    const shadowWidth = (1 - illumination) * 100;
+                    moonShadow.style.background = `linear-gradient(90deg, rgba(0,0,0,0.8) ${shadowWidth}%, transparent ${shadowWidth}%)`;
+                } else {
+                    const shadowWidth = (1 - illumination) * 100;
+                    moonShadow.style.background = `linear-gradient(270deg, rgba(0,0,0,0.8) ${shadowWidth}%, transparent ${shadowWidth}%)`;
+                }
+            };
             
-            moonText.innerText = phaseData.name;
-            
-            // Create moon phase visual
-            const illumination = phaseData.illumination;
-            const phase = phaseData.phase;
-            
-            moonBase.style.background = '#e8e8e8';
-            
-            if (phase === 0) {
-                moonShadow.style.background = 'rgba(0,0,0,0.8)';
-            } else if (phase === 4) {
-                moonShadow.style.background = 'transparent';
-            } else if (phase < 4) {
-                // Waxing - shadow on left
-                const shadowWidth = (1 - illumination) * 100;
-                moonShadow.style.background = `linear-gradient(90deg, rgba(0,0,0,0.8) ${shadowWidth}%, transparent ${shadowWidth}%)`;
-            } else {
-                // Waning - shadow on right
-                const shadowWidth = (1 - illumination) * 100;
-                moonShadow.style.background = `linear-gradient(270deg, rgba(0,0,0,0.8) ${shadowWidth}%, transparent ${shadowWidth}%)`;
-            }
+            // Update desktop
+            updateElement('moon-base', 'moon-shadow', 'moon-phase-text');
+            // Update mobile
+            updateElement('moon-base-mobile', 'moon-shadow-mobile', 'moon-phase-text-mobile');
         }
 
         // --- UPDATE VISUALS ---
@@ -738,12 +848,10 @@
             const timeOfDay = getTimeOfDay(data.currentTime, data.sunrise, data.sunset);
             const skyColors = getSkyColors(timeOfDay, data.isDay, data.condition);
             
-            // Update sky
             scene.background = new THREE.Color(skyColors.top);
             scene.fog.color.set(skyColors.fog);
             
-            // Sun/Moon position based on time
-            const sunAngle = (timeOfDay - 0.25) * Math.PI; // 6am = 0, noon = π/2, 6pm = π
+            const sunAngle = (timeOfDay - 0.25) * Math.PI;
             const moonAngle = sunAngle + Math.PI;
             
             if (data.isDay) {
@@ -754,7 +862,6 @@
                     -30
                 );
                 
-                // Sun color based on time
                 if (timeOfDay < 0.3 || timeOfDay > 0.7) {
                     sunMesh.material.color.set(0xff6633);
                     sunGlow.material.color.set(0xff4400);
@@ -780,16 +887,12 @@
                 
                 sunLight.intensity = 0.1;
                 hemiLight.intensity = 0.15;
-                
-                // Stars visibility
                 stars.material.opacity = 0.8;
             }
 
-            // Moon phase
             const moonPhase = getMoonPhase(data.currentTime);
             updateMoonPhaseUI(moonPhase);
 
-            // Clouds
             let cloudDensity = 0;
             if (data.condition.includes('Cloud') || data.condition.includes('Overcast')) cloudDensity = 10;
             if (data.condition.includes('Rain')) cloudDensity = 14;
@@ -804,11 +907,9 @@
                 });
             });
 
-            // Precipitation
             rainSystem.visible = data.condition.includes('Rain') || data.condition.includes('Drizzle');
             snowSystem.visible = data.condition.includes('Snow');
 
-            // Character clothes
             if (data.temp < 10) {
                 body.scale.set(1.1, 1.05, 1.1);
                 body.material.color.set(0x553322);
@@ -823,9 +924,7 @@
             
             sweatGroup.visible = data.temp > 20 && data.humidity > 60;
 
-            // Compass
             updateCompass(data.windDirection);
-
             updateMicroscopeView(data.aqi, data.humidity);
         }
 
@@ -836,60 +935,84 @@
         }
 
         function updateCompass(windDirection) {
+            // Desktop
             const needle = document.getElementById('compass-needle');
-            needle.style.transform = `translate(-50%, -100%) rotate(${windDirection}deg)`;
+            if (needle) {
+                needle.style.transform = `translate(-50%, -100%) rotate(${windDirection}deg)`;
+            }
+            // Mobile
+            const needleMobile = document.getElementById('compass-needle-mobile');
+            if (needleMobile) {
+                needleMobile.style.transform = `translate(-50%, -100%) rotate(${windDirection}deg)`;
+            }
+            
             const cardinal = getCardinalDirection(windDirection);
-            document.getElementById('wind-dir').innerText = `${windDirection}° ${cardinal}`;
+            
+            // Desktop
+            const windDir = document.getElementById('wind-dir');
+            if (windDir) windDir.innerText = `${windDirection}° ${cardinal}`;
+            
+            // Mobile
+            const windDirMobile = document.getElementById('wind-dir-mobile');
+            if (windDirMobile) windDirMobile.innerText = `${windDirection}° ${cardinal}`;
         }
 
         function updateMicroscopeView(aqi, humidity) {
-            const container = document.getElementById('microscope-view');
-            container.innerHTML = '';
+            const updateContainer = (containerId) => {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                container.innerHTML = '';
 
-            const particleCount = Math.min(aqi, 200);
-            let color = 'rgba(255, 255, 255, 0.5)';
-            if(aqi > 100) color = 'rgba(255, 200, 50, 0.6)';
-            if(aqi > 200) color = 'rgba(255, 50, 50, 0.6)';
+                const particleCount = Math.min(aqi / 2, 50);
+                let color = 'rgba(255, 255, 255, 0.5)';
+                if(aqi > 100) color = 'rgba(255, 200, 50, 0.6)';
+                if(aqi > 200) color = 'rgba(255, 50, 50, 0.6)';
 
-            for(let i=0; i<particleCount; i++) {
-                const dot = document.createElement('div');
-                dot.className = 'aqi-dot';
-                const size = Math.random() * 4 + 2;
-                dot.style.width = `${size}px`;
-                dot.style.height = `${size}px`;
-                dot.style.backgroundColor = color;
-                dot.style.left = `${Math.random() * 100}%`;
-                dot.style.top = `${Math.random() * 100}%`;
-                dot.style.animation = `float ${2 + Math.random() * 3}s infinite ease-in-out alternate`;
-                container.appendChild(dot);
-            }
-
-            if(humidity > 70) {
-                for(let i=0; i< (humidity - 70); i++) {
-                    const drop = document.createElement('div');
-                    drop.className = 'aqi-dot';
-                    drop.style.width = '4px';
-                    drop.style.height = '4px';
-                    drop.style.backgroundColor = 'rgba(100, 200, 255, 0.6)';
-                    drop.style.left = `${Math.random() * 100}%`;
-                    drop.style.top = `${Math.random() * 100}%`;
-                    container.appendChild(drop);
+                for(let i=0; i<particleCount; i++) {
+                    const dot = document.createElement('div');
+                    dot.className = 'aqi-dot';
+                    const size = Math.random() * 3 + 1;
+                    dot.style.width = `${size}px`;
+                    dot.style.height = `${size}px`;
+                    dot.style.backgroundColor = color;
+                    dot.style.left = `${Math.random() * 100}%`;
+                    dot.style.top = `${Math.random() * 100}%`;
+                    dot.style.animation = `float ${2 + Math.random() * 3}s infinite ease-in-out alternate`;
+                    container.appendChild(dot);
                 }
-            }
+            };
+            
+            updateContainer('microscope-view');
+            updateContainer('microscope-view-mobile');
         }
 
         // --- AUTO LOCATION ---
         function autoDetectLocation() {
             if ('geolocation' in navigator) {
-                document.getElementById('condition-display').innerText = 'Detecting...';
-                document.getElementById('location-display').innerText = 'Getting location...';
+                const updateDisplay = (text) => {
+                    const el = document.getElementById('condition-display');
+                    const elMobile = document.getElementById('condition-display-mobile');
+                    if (el) el.innerText = text;
+                    if (elMobile) elMobile.innerText = text;
+                };
+                
+                const updateLocation = (text) => {
+                    const el = document.getElementById('location-display');
+                    const elMobile = document.getElementById('location-display-mobile');
+                    if (el) el.innerText = text;
+                    if (elMobile) elMobile.innerText = text;
+                };
+                
+                updateDisplay('Detecting...');
+                updateLocation('Getting location...');
+                
                 navigator.geolocation.getCurrentPosition(
                     (position) => {
                         fetchWeatherByCoords(position.coords.latitude, position.coords.longitude);
                     },
                     (error) => {
                         console.log('Geolocation error:', error.message);
-                        document.getElementById('location-display').innerText = 'Location denied, using default';
+                        updateLocation('Location denied');
                         fetchWeather('London');
                     },
                     { 
@@ -899,17 +1022,29 @@
                     }
                 );
             } else {
-                document.getElementById('location-display').innerText = 'Geolocation not supported';
                 fetchWeather('London');
             }
         }
 
         // --- API ---
         async function fetchWeatherByCoords(lat, lon) {
-            document.getElementById('condition-display').innerText = 'Scanning...';
+            const updateDisplay = (text) => {
+                const el = document.getElementById('condition-display');
+                const elMobile = document.getElementById('condition-display-mobile');
+                if (el) el.innerText = text;
+                if (elMobile) elMobile.innerText = text;
+            };
+            
+            const updateLocation = (text) => {
+                const el = document.getElementById('location-display');
+                const elMobile = document.getElementById('location-display-mobile');
+                if (el) el.innerText = text;
+                if (elMobile) elMobile.innerText = text;
+            };
+            
+            updateDisplay('Scanning...');
             
             try {
-                // Use BigDataCloud for reverse geocoding (free, no API key needed)
                 let locationName = 'Your Location';
                 try {
                     const geoResp = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
@@ -917,7 +1052,7 @@
                     
                     if (geoData) {
                         const city = geoData.city || geoData.locality || geoData.principalSubdivision || '';
-                        const country = geoData.countryName || '';
+                        const country = geoData.countryCode || '';
                         if (city && country) {
                             locationName = `${city}, ${country}`;
                         } else if (country) {
@@ -925,23 +1060,34 @@
                         }
                     }
                 } catch (geoError) {
-                    console.log('Reverse geocoding failed, using coordinates');
                     locationName = `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
                 }
                 
-                document.getElementById('location-display').innerText = locationName;
-                
+                updateLocation(locationName);
                 await fetchWeatherData(lat, lon);
                 
             } catch (error) {
                 console.error('Weather fetch error:', error);
-                document.getElementById('condition-display').innerText = 'Error loading weather';
-                document.getElementById('location-display').innerText = 'Try searching a city';
+                updateDisplay('Error');
             }
         }
 
         async function fetchWeather(city) {
-            document.getElementById('condition-display').innerText = 'Scanning...';
+            const updateDisplay = (text) => {
+                const el = document.getElementById('condition-display');
+                const elMobile = document.getElementById('condition-display-mobile');
+                if (el) el.innerText = text;
+                if (elMobile) elMobile.innerText = text;
+            };
+            
+            const updateLocation = (text) => {
+                const el = document.getElementById('location-display');
+                const elMobile = document.getElementById('location-display-mobile');
+                if (el) el.innerText = text;
+                if (elMobile) elMobile.innerText = text;
+            };
+            
+            updateDisplay('Scanning...');
             
             try {
                 const geoResp = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1&language=en&format=json`);
@@ -952,20 +1098,20 @@
                     return;
                 }
 
-                const { latitude, longitude, name, country } = geoData.results[0];
-                document.getElementById('location-display').innerText = `${name}, ${country}`;
+                const { latitude, longitude, name, country_code } = geoData.results[0];
+                updateLocation(`${name}, ${country_code}`);
 
                 await fetchWeatherData(latitude, longitude);
 
             } catch (error) {
                 console.error(error);
-                document.getElementById('condition-display').innerText = 'Error';
+                updateDisplay('Error');
             }
         }
 
         async function fetchWeatherData(latitude, longitude) {
-            const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,is_day,precipitation,rain,showers,snowfall,weather_code,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m&hourly=uv_index&daily=sunrise,sunset&timezone=auto`;
-            const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=us_aqi,pm2_5`;
+            const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,visibility&hourly=uv_index&daily=sunrise,sunset&timezone=auto`;
+            const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=us_aqi`;
 
             const [weatherResp, aqiResp] = await Promise.all([
                 fetch(weatherUrl),
@@ -994,14 +1140,10 @@
             if(code >= 80 && code <= 82) condition = 'Showers';
             if(code >= 95) condition = 'Thunderstorm';
 
-            // Get sunrise/sunset (ISO format like "2024-01-15T06:45")
             const sunriseISO = weatherData.daily?.sunrise?.[0] || '';
             const sunsetISO = weatherData.daily?.sunset?.[0] || '';
-            
-            // Get timezone from API
             const timezone = weatherData.timezone || 'UTC';
             
-            // Format sunrise/sunset times for display
             const formatTime = (isoString) => {
                 if (!isoString) return '--:--';
                 const date = new Date(isoString);
@@ -1011,7 +1153,6 @@
             const sunriseTime = formatTime(sunriseISO);
             const sunsetTime = formatTime(sunsetISO);
             
-            // Get current time in the location's timezone
             const locationTime = new Date().toLocaleString('en-US', { 
                 timeZone: timezone,
                 hour: '2-digit',
@@ -1019,25 +1160,46 @@
                 hour12: false
             });
             
-            // Create a Date object for the location's current time
             const locationDate = new Date(new Date().toLocaleString('en-US', { timeZone: timezone }));
+            const tzShort = timezone.split('/').pop().replace(/_/g, ' ');
+            
+            const visibilityKm = current.visibility ? (current.visibility / 1000).toFixed(1) : '--';
 
-            // Update UI
-            document.getElementById('temp-display').innerText = `${Math.round(current.temperature_2m)}°`;
-            document.getElementById('condition-display').innerText = condition;
-            document.getElementById('wind-speed').innerText = `${current.wind_speed_10m} km/h`;
-            document.getElementById('pressure').innerText = `${Math.round(current.surface_pressure)} hPa`;
-            document.getElementById('uv-index').innerText = currentUV.toFixed(1);
-            document.getElementById('aqi-display').innerText = Math.round(aqiValue);
-            document.getElementById('humidity-display').innerText = `${current.relative_humidity_2m}%`;
-            document.getElementById('precip').innerText = `${current.precipitation} mm`;
+            // Update UI - Helper function
+            const updateEl = (id, value) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = value;
+            };
+
+            // Desktop
+            updateEl('temp-display', `${Math.round(current.temperature_2m)}°`);
+            updateEl('condition-display', condition);
+            updateEl('wind-speed', `${Math.round(current.wind_speed_10m)} km/h`);
+            updateEl('pressure', `${Math.round(current.surface_pressure)} hPa`);
+            updateEl('uv-index', currentUV.toFixed(1));
+            updateEl('aqi-display', Math.round(aqiValue));
+            updateEl('humidity-display', `${current.relative_humidity_2m}%`);
+            updateEl('precip', `${current.precipitation} mm`);
+            updateEl('feels-like', `${Math.round(current.apparent_temperature)}°`);
+            updateEl('visibility', `${visibilityKm} km`);
+            updateEl('time-display', `${locationTime} • ${tzShort}`);
+            updateEl('sunrise-time', sunriseTime);
+            updateEl('sunset-time', sunsetTime);
             
-            // Display location's local time
-            document.getElementById('time-display').innerText = `${locationTime} (${timezone.split('/').pop().replace('_', ' ')})`;
-            
-            // Display sunrise and sunset times
-            document.getElementById('sunrise-time').innerText = sunriseTime;
-            document.getElementById('sunset-time').innerText = sunsetTime;
+            // Mobile
+            updateEl('temp-display-mobile', `${Math.round(current.temperature_2m)}°`);
+            updateEl('condition-display-mobile', condition);
+            updateEl('wind-speed-mobile', `${Math.round(current.wind_speed_10m)} km/h`);
+            updateEl('pressure-mobile', `${Math.round(current.surface_pressure)} hPa`);
+            updateEl('uv-index-mobile', currentUV.toFixed(1));
+            updateEl('aqi-display-mobile', Math.round(aqiValue));
+            updateEl('humidity-display-mobile', `${current.relative_humidity_2m}%`);
+            updateEl('precip-mobile', `${current.precipitation} mm`);
+            updateEl('feels-like-mobile', `${Math.round(current.apparent_temperature)}°`);
+            updateEl('visibility-mobile', `${visibilityKm} km`);
+            updateEl('time-display-mobile', `${locationTime} • ${tzShort}`);
+            updateEl('sunrise-time-mobile', sunriseTime);
+            updateEl('sunset-time-mobile', sunsetTime);
 
             updateEnvironment({
                 temp: current.temperature_2m,
@@ -1064,7 +1226,6 @@
 
             const windStrength = weatherState.windSpeed / 10;
             
-            // Trees
             trees.forEach((tree, i) => {
                 const leaves = tree.userData.leaves;
                 const sway = Math.sin(t * leaves.userData.swaySpeed + i) * 0.05 * windStrength;
@@ -1072,7 +1233,6 @@
                 leaves.rotation.x = leaves.userData.initialRotX + sway * 0.5;
             });
 
-            // Clouds
             clouds.forEach((c, i) => {
                 if(c.visible) {
                     c.position.x += delta * windStrength * 0.8;
@@ -1080,7 +1240,6 @@
                 }
             });
 
-            // Rain
             if (rainSystem.visible) {
                 const positions = rainSystem.geometry.attributes.position.array;
                 for(let i=1; i<positions.length; i+=3) {
@@ -1091,7 +1250,6 @@
                 rainSystem.rotation.z = windStrength * 0.05;
             }
 
-            // Snow
             if (snowSystem.visible) {
                 const positions = snowSystem.geometry.attributes.position.array;
                 for(let i=1; i<positions.length; i+=3) {
@@ -1103,7 +1261,6 @@
                 snowSystem.rotation.z = windStrength * 0.1;
             }
 
-            // Stars twinkle
             if (stars.material.opacity > 0) {
                 const sizes = stars.geometry.attributes.size.array;
                 for(let i = 0; i < sizes.length; i++) {
@@ -1112,12 +1269,10 @@
                 stars.geometry.attributes.size.needsUpdate = true;
             }
 
-            // Character
             const breath = Math.sin(t * 2) * 0.02;
             body.scale.y = 1 + breath;
             head.position.y = 3.4 + breath * 0.5;
 
-            // Sun glow pulse
             if (sunMesh.visible && sunGlow) {
                 sunGlow.scale.setScalar(1 + Math.sin(t * 0.5) * 0.1);
             }
@@ -1126,9 +1281,28 @@
         }
 
         function onWindowResize() {
+            const wasMobile = isMobile;
+            isMobile = window.innerWidth < 768;
+            
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
+            
+            // Adjust camera for mobile/desktop switch
+            if (isMobile !== wasMobile) {
+                if (isMobile) {
+                    camera.position.set(0, 5, 25);
+                    camera.lookAt(0, 4, 0);
+                    controls.target.set(0, 3, 0);
+                    camera.fov = 65;
+                } else {
+                    camera.position.set(0, 2, 22);
+                    camera.lookAt(0, 5, 0);
+                    controls.target.set(0, 4, 0);
+                    camera.fov = 50;
+                }
+                camera.updateProjectionMatrix();
+            }
         }
 
         // Event Listeners
